@@ -1,0 +1,110 @@
+[
+  {
+    "query": "What are the names of the two moons of Mars?",
+    "top_confidence": 0.958,
+    "confidences": [
+      0.958,
+      0.879,
+      0.838
+    ]
+  },
+  {
+    "query": "In which year did the International Astronomical Union reclassify Pluto as a dwarf planet?",
+    "top_confidence": 0.943,
+    "confidences": [
+      0.943,
+      0.861,
+      0.354
+    ]
+  },
+  {
+    "query": "How tall is Olympus Mons, the tallest volcano in the Solar System?",
+    "top_confidence": 0.902,
+    "confidences": [
+      0.902,
+      0.85,
+      0.534
+    ]
+  },
+  {
+    "query": "Which dwarf planet lies in the asteroid belt?",
+    "top_confidence": 0.887,
+    "confidences": [
+      0.887,
+      0.842,
+      0.752
+    ]
+  },
+  {
+    "query": "Why is Mars called the Red Planet?",
+    "top_confidence": 0.868,
+    "confidences": [
+      0.868,
+      0.588,
+      0.571
+    ]
+  },
+  {
+    "query": "How many Earth days does Mercury take to orbit the Sun?",
+    "top_confidence": 0.865,
+    "confidences": [
+      0.865,
+      0.715,
+      0.715
+    ]
+  },
+  {
+    "query": "What is the axial tilt of Uranus?",
+    "top_confidence": 0.852,
+    "confidences": [
+      0.852,
+      0.841,
+      0.404
+    ]
+  },
+  {
+    "query": "What causes the surface of Venus to reach about 465 degrees Celsius?",
+    "top_confidence": 0.809,
+    "confidences": [
+      0.809,
+      0.586,
+      0.572
+    ]
+  },
+  {
+    "query": "What percentage of the Solar System's total mass does the Sun contain?",
+    "top_confidence": 0.795,
+    "confidences": [
+      0.795,
+      0.356,
+      0.346
+    ]
+  },
+  {
+    "query": "How many billion years ago did the Solar System form?",
+    "top_confidence": 0.784,
+    "confidences": [
+      0.784,
+      0.68,
+      0.61
+    ]
+  },
+  {
+    "query": "How fast are the winds on Neptune?",
+    "top_confidence": 0.779,
+    "confidences": [
+      0.779,
+      0.485,
+      0.461
+    ]
+  },
+  {
+    "query": "How long has Jupiter's Great Red Spot persisted?",
+    "top_confidence": 0.576,
+    "confidences": [
+      0.576,
+      0.547,
+      0.516
+    ]
+  }
+]

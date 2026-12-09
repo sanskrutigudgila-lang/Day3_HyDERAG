@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HyDE RAG</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1f2937;background:#f9fafb}
+h1{margin-bottom:.2rem}.sub{color:#6b7280;margin-top:0}
+nav{display:flex;gap:.5rem;border-bottom:2px solid #e5e7eb;margin:1rem 0}
+nav button{border:0;background:none;padding:.6rem 1rem;cursor:pointer;font-size:1rem;border-bottom:3px solid transparent}
+nav button.on{border-color:#4f46e5;color:#4f46e5;font-weight:600}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:1rem;margin:.8rem 0}
+button.p{background:#4f46e5;color:#fff;border:0;border-radius:6px;padding:.55rem 1.1rem;cursor:pointer;font-size:.95rem}
+button.p:disabled{opacity:.5}
+input[type=text]{width:100%;padding:.6rem;border:1px solid #d1d5db;border-radius:6px;box-sizing:border-box;font-size:1rem}
+.bar{height:10px;background:#e5e7eb;border-radius:5px;overflow:hidden;margin:.4rem 0}
+.bar div{height:100%;background:#4f46e5}
+.rank{display:inline-block;background:#4f46e5;color:#fff;border-radius:50%;width:1.7rem;height:1.7rem;text-align:center;line-height:1.7rem;margin-right:.5rem}
+.err{background:#fee2e2;color:#991b1b;padding:.7rem;border-radius:6px;margin:.5rem 0}
+.muted{color:#6b7280;font-size:.85rem}details{margin-top:.5rem}.ev{border-left:3px solid #c7d2fe;padding-left:.6rem;margin:.5rem 0;font-size:.9rem}
+</style></head><body>
+<h1>HyDE RAG</h1><p class="sub" id="meta">Hypothetical Document Embeddings via OpenRouter</p>
+<div id="banner"></div>
+<nav>
+ <button class="on" data-t="up">1. Upload</button>
+ <button data-t="ask">2. Ask</button>
+ <button data-t="hyp">3. Top 3 Hypotheses</button>
+</nav>
+
+<section class="tab on" id="up">
+ <div class="card"><input type="file" id="files" multiple accept=".txt,.md,.pdf">
+ <p><button class="p" id="upBtn">Upload &amp; index</button>
+ <button id="clr">Clear all</button></p><div id="upMsg"></div></div>
+ <div class="card"><b>Indexed documents</b><div id="list" class="muted">None yet</div></div>
+</section>
+
+<section class="tab" id="ask">
+ <div class="card"><input type="text" id="q" placeholder="Ask a question about your documents…">
+ <p><button class="p" id="askBtn">Generate hypotheses</button></p><div id="askMsg"></div></div>
+</section>
+
+<section class="tab" id="hyp"><div id="res" class="muted">Run a question first.</div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id===t));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+async function status(){const s=await (await fetch('/api/status')).json();
+ $('meta').textContent='Model: '+s.model+' · '+s.chunks+' chunks indexed';
+ $('banner').innerHTML=s.api_key_set?'':'<div class="err">OPENROUTER_API_KEY is not set on the server.</div>';
+ const f=Object.entries(s.files);$('list').innerHTML=f.length?f.map(([n,c])=>esc(n)+' — '+c+' chunks').join('<br>'):'None yet';}
+$('upBtn').onclick=async()=>{const fs=$('files').files;if(!fs.length)return;
+ const fd=new FormData();for(const f of fs)fd.append('files',f);
+ $('upMsg').textContent='Uploading…';
+ const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
+ $('upMsg').innerHTML=r.ok?'<span class="muted">Indexed '+j.chunks+' chunks total.</span>':'<div class="err">'+esc(j.detail)+'</div>';
+ status();};
+$('clr').onclick=async()=>{await fetch('/api/documents',{method:'DELETE'});status();};
+$('askBtn').onclick=ask;$('q').onkeydown=e=>{if(e.key==='Enter')ask()};
+async function ask(){const q=$('q').value.trim();if(!q)return;
+ $('askBtn').disabled=true;$('askMsg').textContent='Generating hypotheses and retrieving evidence…';
+ const r=await fetch('/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+ const j=await r.json();$('askBtn').disabled=false;
+ if(!r.ok){$('askMsg').innerHTML='<div class="err">'+esc(j.detail)+'</div>';return;}
+ $('askMsg').textContent='';render(j);tab('hyp');}
+function render(j){
+ $('res').innerHTML='<div class="card"><b>Answer</b><p>'+esc(j.answer).replace(/\n/g,'<br>')+'</p></div>'+
+ j.hypotheses.map(h=>{const p=Math.round(h.confidence*100);
+ return '<div class="card"><span class="rank">'+h.rank+'</span><b>Confidence '+p+'%</b>'+
+ '<div class="bar"><div style="width:'+p+'%"></div></div>'+
+ '<div class="muted">retrieval support '+Math.round(h.retrieval_support*100)+'% · model confidence '+Math.round(h.llm_confidence*100)+'%</div>'+
+ '<p>'+esc(h.hypothesis)+'</p><details><summary>Supporting evidence ('+h.evidence.length+')</summary>'+
+ h.evidence.map(e=>'<div class="ev"><b>'+esc(e.source)+'</b> <span class="muted">sim '+e.similarity+'</span><br>'+esc(e.text)+'</div>').join('')+
+ '</details></div>';}).join('');}
+status();
+</script></body></html>
